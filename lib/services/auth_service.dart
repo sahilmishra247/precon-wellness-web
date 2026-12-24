@@ -32,7 +32,7 @@ class AuthService {
       }
       if (ServerWarmup.isWakingError(e)) {
         return {
-          'error': "We couldn't reach the server. Check your internet connection and try again in a minute.",
+          'error': "We couldn't sign you in just now. Check your internet connection and try again in a minute.",
         };
       }
       return {'error': 'Sign-in failed. Please try again.'};

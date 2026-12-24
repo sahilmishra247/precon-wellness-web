@@ -16,7 +16,7 @@ import '../models/user_role.dart';
 import '../services/session_manager.dart';
 import '../services/api_config.dart';
 import '../services/server_warmup.dart';
-import '../widgets/server_wake_card.dart';
+import '../widgets/sign_in_wait_card.dart';
 import '../widgets/confirm_exit_scope.dart';
 import '../widgets/auth_split_layout.dart';
 import '../layout/desktop.dart';
@@ -191,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       _setLoading(false);
       final msg = ServerWarmup.isWakingError(error)
-          ? "We couldn't reach the server. Check your internet connection and try again in a minute."
+          ? "We couldn't sign you in just now. Check your internet connection and try again in a minute."
           : 'Something went wrong while signing in. Please try again.';
       _showSnack(msg, isError: true);
     }
@@ -716,14 +716,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               : const Text('Sign in'),
                         ),
                       ),
-                      // After a short wait, explain why it's slow.
+                      // After a short wait, give them something calming to do.
                       AnimatedSize(
                         duration: Motion.base,
                         curve: Motion.curve,
-                        child: isLoading && _waitSeconds >= 3
+                        child: isLoading && _waitSeconds >= 2
                             ? Padding(
                                 padding: const EdgeInsets.only(top: AppColors.space16),
-                                child: FadeSlideIn(child: ServerWakeCard(elapsed: _waitSeconds)),
+                                child: FadeSlideIn(child: SignInWaitCard(elapsed: _waitSeconds)),
                               )
                             : const SizedBox(width: double.infinity),
                       ),
