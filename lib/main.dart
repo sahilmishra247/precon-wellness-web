@@ -4,6 +4,7 @@ import 'screens/client_dashboard_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/api_config.dart';
+import 'services/server_warmup.dart';
 import 'services/session_manager.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
@@ -12,6 +13,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiConfig.init();
   await SessionManager.init();
+  // Start waking the backend now, so it is ready by the time anyone signs in.
+  ServerWarmup.wake();
   runApp(const PreconWellnessApp());
 }
 

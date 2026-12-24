@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:dio/dio.dart';
 import 'client_dashboard_screen.dart';
 
 import 'dashboard_screen.dart';
@@ -14,6 +15,8 @@ import '../models/client.dart';
 import '../models/user_role.dart';
 import '../services/session_manager.dart';
 import '../services/api_config.dart';
+import '../services/server_warmup.dart';
+import '../widgets/server_wake_card.dart';
 import '../widgets/confirm_exit_scope.dart';
 import '../widgets/auth_split_layout.dart';
 import '../layout/desktop.dart';
@@ -33,6 +36,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool obscurePassword = true;
   bool isLoading = false;
+  /// Seconds since the current sign-in started; drives the wake-up card.
+  int _waitSeconds = 0;
+  Timer? _waitTimer;
   String? emailError;
   String? passwordError;
 
@@ -41,6 +47,22 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
     emailController.addListener(_validateEmail);
     passwordController.addListener(_validatePassword);
+    // Wake the server while the person types (it sleeps when idle).
+    ServerWarmup.wake();
+  }
+
+  void _setLoading(bool value) {
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    setState(() {
+      isLoading = value;
+      _waitSeconds = 0;
+    });
+    if (value) {
+      _waitTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() => _waitSeconds++);
+      });
+    }
   }
 
   void _validateEmail() {
@@ -71,6 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _waitTimer?.cancel();
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
@@ -86,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    setState(() => isLoading = true);
+    _setLoading(true);
 
     try {
       final response = await authService.login(
@@ -95,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (!mounted) return;
-      setState(() => isLoading = false);
+      _setLoading(false);
 
       if (response.containsKey('error')) {
         if (response['error'] == 'EMAIL_NOT_VERIFIED') {
@@ -166,10 +189,10 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (error) {
       if (!mounted) return;
-      setState(() => isLoading = false);
-      final msg = error is DioException && error.message != null
-          ? error.message!
-          : 'Connection error. Check server settings.';
+      _setLoading(false);
+      final msg = ServerWarmup.isWakingError(error)
+          ? "We couldn't reach the server. Check your internet connection and try again in a minute."
+          : 'Something went wrong while signing in. Please try again.';
       _showSnack(msg, isError: true);
     }
 
@@ -672,18 +695,37 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: double.infinity,
                         height: 44,
                         child: ElevatedButton(
-                          onPressed: isLoading ? null : login,
+                          // Stays green while signing in; taps are ignored.
+                          onPressed: isLoading ? () {} : login,
                           child: isLoading
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
+                              ? const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      height: 16,
+                                      width: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text('Signing in…'),
+                                  ],
                                 )
                               : const Text('Sign in'),
                         ),
+                      ),
+                      // After a short wait, explain why it's slow.
+                      AnimatedSize(
+                        duration: Motion.base,
+                        curve: Motion.curve,
+                        child: isLoading && _waitSeconds >= 3
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: AppColors.space16),
+                                child: FadeSlideIn(child: ServerWakeCard(elapsed: _waitSeconds)),
+                              )
+                            : const SizedBox(width: double.infinity),
                       ),
                       const SizedBox(height: AppColors.space16),
 
