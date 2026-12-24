@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'api_config.dart';
+import 'server_warmup.dart';
 
 class AuthService {
   Future<Map<String, dynamic>> login({
@@ -7,12 +8,15 @@ class AuthService {
     required String password,
   }) async {
     try {
-      final response = await ApiConfig.dio.post(
-        '/login',
-        data: {
-          'email': email.trim().toLowerCase(),
-          'password': password,
-        },
+      // The server may be asleep: keep retrying while it wakes up.
+      final response = await ServerWarmup.run(
+        () => ApiConfig.dio.post(
+          '/login',
+          data: {
+            'email': email.trim().toLowerCase(),
+            'password': password,
+          },
+        ),
       );
 
       return response.data as Map<String, dynamic>;
@@ -26,11 +30,12 @@ class AuthService {
           return {'error': data['detail'].toString()};
         }
       }
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout) {
-        return {'error': 'Server response timed out. Please try again.'};
+      if (ServerWarmup.isWakingError(e)) {
+        return {
+          'error': "We couldn't reach the server. Check your internet connection and try again in a minute.",
+        };
       }
-      return {'error': e.message ?? 'Login failed. Check server connection.'};
+      return {'error': 'Sign-in failed. Please try again.'};
     } catch (e) {
       return {'error': e.toString()};
     }
@@ -185,4 +190,4 @@ class AuthService {
     }
   }
 }
-
+
