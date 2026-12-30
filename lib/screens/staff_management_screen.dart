@@ -8,6 +8,7 @@ import '../services/theme_service.dart';
 import '../widgets/desktop_shell.dart';
 import '../theme/app_colors.dart';
 import '../utils/error_messages.dart';
+import '../utils/password_rules.dart';
 
 class StaffManagementScreen extends StatefulWidget {
   const StaffManagementScreen({super.key});
@@ -96,7 +97,7 @@ class _StaffManagementScreenState extends State<StaffManagementScreen> {
 
     final nameController = TextEditingController();
     final emailController = TextEditingController();
-    final passwordController = TextEditingController(text: 'staff123');
+    final passwordController = TextEditingController();
     final phoneController = TextEditingController();
     final specialtyController = TextEditingController();
 
@@ -128,14 +129,12 @@ class _StaffManagementScreenState extends State<StaffManagementScreen> {
                         Expanded(child: _roleToggle('Coach', 'coach', selectedRole, isDark, () {
                           setDialogState(() {
                             selectedRole = 'coach';
-                            if (passwordController.text == 'diet123') passwordController.text = 'coach123';
                           });
                         })),
                         const SizedBox(width: 10),
                         Expanded(child: _roleToggle('Dietician', 'dietician', selectedRole, isDark, () {
                           setDialogState(() {
                             selectedRole = 'dietician';
-                            if (passwordController.text == 'coach123') passwordController.text = 'diet123';
                           });
                         })),
                       ],
@@ -152,6 +151,7 @@ class _StaffManagementScreenState extends State<StaffManagementScreen> {
                       obscureText: obscurePassword,
                       decoration: InputDecoration(
                         labelText: 'Initial password *',
+                        helperText: 'At least $minPasswordLength characters. Share it with them privately.',
                         suffixIcon: IconButton(
                           icon: Icon(obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
                           onPressed: () => setDialogState(() => obscurePassword = !obscurePassword),
@@ -187,7 +187,8 @@ class _StaffManagementScreenState extends State<StaffManagementScreen> {
 
                   if (name.isEmpty) { setDialogState(() => dialogError = 'Name is required'); return; }
                   if (email.isEmpty || !email.contains('@')) { setDialogState(() => dialogError = 'Enter a valid email'); return; }
-                  if (password.length < 6) { setDialogState(() => dialogError = 'Password must be 6+ characters'); return; }
+                  final passwordProblem = newPasswordProblem(password);
+                  if (passwordProblem != null) { setDialogState(() => dialogError = passwordProblem); return; }
 
                   setDialogState(() { isSubmitting = true; dialogError = null; });
 

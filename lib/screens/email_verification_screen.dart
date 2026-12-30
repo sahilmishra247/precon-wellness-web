@@ -119,6 +119,19 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         return;
       }
 
+      // Already verified earlier: no session comes back, so sign in as usual.
+      if (response['access_token'] == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your email is already verified. Please sign in.')),
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          AppRoute(builder: (_) => const LoginScreen()),
+          (route) => false,
+        );
+        return;
+      }
+
       final userData = response['user'] as Map<String, dynamic>? ?? {};
       final int userId = userData['id'] is int
           ? userData['id']

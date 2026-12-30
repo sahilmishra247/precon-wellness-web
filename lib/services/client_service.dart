@@ -37,7 +37,6 @@ class ClientService {
       data: {
         'name': name.trim(),
         'email': email.trim().toLowerCase(),
-        'password': 'client123',
         'role': 'client',
         'age': age,
         'gender': gender.trim(),

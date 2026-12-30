@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../widgets/auth_split_layout.dart';
 import 'login_screen.dart';
 import '../utils/error_messages.dart';
+import '../utils/password_rules.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   final String email;
@@ -100,8 +101,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       setState(() => _errorMessage = 'Please enter all 6 digits');
       return;
     }
-    if (newPassword.length < 6) {
-      setState(() => _errorMessage = 'Password must be at least 6 characters');
+    final passwordProblem = newPasswordProblem(newPassword);
+    if (passwordProblem != null) {
+      setState(() => _errorMessage = passwordProblem);
       return;
     }
     if (newPassword != confirmPassword) {

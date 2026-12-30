@@ -44,7 +44,7 @@ class PreconWellnessApp extends StatelessWidget {
       builder: (context, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Precon Wellness',
+          title: 'PreCon Wellness',
           theme: AppTheme.lightTheme,
           themeMode: ThemeMode.light,
           home: _getInitialScreen(),
