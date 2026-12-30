@@ -57,7 +57,7 @@ class _BrandPanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 const Text(
-                  'Precon Wellness',
+                  'PreCon Wellness',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, letterSpacing: 0),
                 ),
               ],

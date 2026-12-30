@@ -70,7 +70,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text('Client added successfully'), backgroundColor: AppColors.success),
+        SnackBar(content: Text('Client added. We emailed ${emailController.text.trim()} how to choose a password.'), backgroundColor: AppColors.success),
       );
       Navigator.pop(context);
     } catch (e) {
@@ -109,7 +109,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Client details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary(isDark), letterSpacing: 0)),
                         const SizedBox(height: 4),
-                        Text('Fill in all required fields to register a new client.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary(isDark))),
+                        Text('Fill in all fields. The client gets an email explaining how to choose a password.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary(isDark))),
                       ]),
                     ),
 

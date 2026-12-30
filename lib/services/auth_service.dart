@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'api_config.dart';
 import 'server_warmup.dart';
+import '../utils/error_messages.dart';
 
 class AuthService {
   Future<Map<String, dynamic>> login({
@@ -158,6 +159,24 @@ class AuthService {
       return {'error': e.message ?? 'Failed to send reset instructions.'};
     } catch (e) {
       return {'error': e.toString()};
+    }
+  }
+
+  /// Takes the token directly, so it can run before the session is saved.
+  Future<Map<String, dynamic>> changePassword({
+    required String accessToken,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await ApiConfig.dio.post(
+        '/change-password',
+        data: {'current_password': currentPassword, 'new_password': newPassword},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      return response.data as Map<String, dynamic>;
+    } catch (e) {
+      return {'error': describeError(e)};
     }
   }
 

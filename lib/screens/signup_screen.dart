@@ -5,6 +5,7 @@ import '../models/client.dart';
 import '../services/auth_service.dart';
 import '../services/theme_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/password_rules.dart';
 import '../widgets/auth_split_layout.dart';
 import 'email_verification_screen.dart';
 import '../utils/error_messages.dart';
@@ -95,8 +96,8 @@ class _SignupScreenState extends State<SignupScreen> {
       setState(() => passwordError = 'Password is required');
       return;
     }
-    if (password.length < 6) {
-      setState(() => passwordError = 'Minimum 6 characters');
+    if (newPasswordProblem(password) != null) {
+      setState(() => passwordError = newPasswordProblem(password));
     } else {
       setState(() => passwordError = null);
     }

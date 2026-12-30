@@ -21,6 +21,7 @@ import '../widgets/confirm_exit_scope.dart';
 import '../widgets/auth_split_layout.dart';
 import '../layout/desktop.dart';
 import '../theme/app_colors.dart';
+import '../widgets/change_password_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -138,6 +139,15 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         _showSnack(response['error'], isError: true);
         return;
+      }
+
+      if (response['must_change_password'] == true) {
+        final changed = await showChooseNewPassword(
+          context,
+          accessToken: response['access_token'],
+          currentPassword: passwordController.text,
+        );
+        if (!changed || !mounted) return;
       }
 
       if (response['role'] == 'client') {
@@ -549,6 +559,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     const SizedBox(width: 4),
+                    // For local testing only, never the live site.
+                    if (!kReleaseMode)
                     IconButton(
                       icon: Icon(
                         Icons.settings_outlined,
@@ -603,7 +615,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppColors.space16),
 
                   Text(
-                    'Precon Wellness',
+                    'PreCon Wellness',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,

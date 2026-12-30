@@ -10,7 +10,7 @@ class ConfirmExitScope extends StatelessWidget {
   const ConfirmExitScope({
     super.key,
     required this.child,
-    this.title = 'Exit Precon Wellness?',
+    this.title = 'Exit PreCon Wellness?',
     this.message = 'Are you sure you want to exit the app?',
   });
 
@@ -23,7 +23,7 @@ class ConfirmExitScope extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title ?? 'Exit Precon Wellness?'),
+        title: Text(title ?? 'Exit PreCon Wellness?'),
         content: Text(
           message ?? 'Are you sure you want to exit the app?',
           style: TextStyle(
